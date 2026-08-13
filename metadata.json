@@ -1,0 +1,6 @@
+{
+  "name": "Library Management System",
+  "description": "Full-featured Library Management System with books inventory, member directory, issue & return operations, overdue tracking, and analytics reports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

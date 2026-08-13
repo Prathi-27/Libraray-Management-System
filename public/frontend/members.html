@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Member Directory - Library System</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div>
+          <div class="sidebar-brand-title">BIBLIOTECH</div>
+          <div class="sidebar-brand-subtitle">Library Management</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="dashboard.html" class="nav-link">
+          <span class="nav-link-dot"></span>
+          <span>Dashboard</span>
+        </a>
+        <a href="books.html" class="nav-link">
+          <span class="nav-link-dot"></span>
+          <span>Book Inventory</span>
+        </a>
+        <a href="members.html" class="nav-link active">
+          <span class="nav-link-dot"></span>
+          <span>Member Directory</span>
+        </a>
+        <a href="issue-book.html" class="nav-link">
+          <span class="nav-link-dot"></span>
+          <span>Issue Book</span>
+        </a>
+        <a href="return-book.html" class="nav-link">
+          <span class="nav-link-dot"></span>
+          <span>Return Book</span>
+        </a>
+        <a href="transactions.html" class="nav-link">
+          <span class="nav-link-dot"></span>
+          <span>Transactions</span>
+        </a>
+        <a href="reports.html" class="nav-link">
+          <span class="nav-link-dot"></span>
+          <span>Reports & Analytics</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <div class="user-avatar">AD</div>
+          <div class="user-details">
+            <div class="user-name">Admin User</div>
+            <div class="user-role">Administrator</div>
+          </div>
+        </div>
+        <button class="btn-logout" onclick="handleLogout()" title="Sign Out">
+          <i data-lucide="log-out" style="width: 18px; height: 18px;"></i>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN VIEW -->
+    <div class="main-wrapper">
+      
+      <!-- TOP NAVBAR -->
+      <header class="top-navbar">
+        <div class="navbar-search">
+          <i data-lucide="search" style="width: 16px; height: 16px; color: var(--text-muted);"></i>
+          <input type="text" id="member-search" placeholder="Search member by name, email, or department...">
+        </div>
+        <div class="navbar-actions">
+          <button class="btn btn-primary btn-sm" onclick="openAddMemberModal()">+ Add New Member</button>
+        </div>
+      </header>
+
+      <!-- CONTENT AREA -->
+      <main class="content-area">
+        
+        <div class="page-header">
+          <div>
+            <h2>Member Directory</h2>
+            <p>Manage student and faculty memberships and permissions</p>
+          </div>
+        </div>
+
+        <!-- MEMBERS TABLE -->
+        <div class="table-wrapper">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Member Details</th>
+                <th>Department & Course</th>
+                <th>Year</th>
+                <th>Phone</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="members-tbody">
+              <tr><td colspan="7" class="empty-state">Loading members directory...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+      </main>
+    </div>
+
+  </div>
+
+  <!-- ADD / EDIT MEMBER MODAL -->
+  <div id="member-modal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title" id="member-modal-title">Add New Member</h3>
+        <button class="btn-icon" onclick="closeMemberModal()"><i data-lucide="x"></i></button>
+      </div>
+      <form id="member-form">
+        <div class="modal-body">
+          <input type="hidden" id="member-id">
+
+          <div class="form-group">
+            <label class="form-label">Full Name *</label>
+            <input type="text" id="member-name" class="form-control" placeholder="e.g. Aarav Sharma" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Email Address *</label>
+              <input type="email" id="member-email" class="form-control" placeholder="aarav@college.edu" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Phone Number *</label>
+              <input type="tel" id="member-phone" class="form-control" placeholder="+91 9876543210" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Department *</label>
+              <select id="member-dept" class="form-control" required>
+                <option value="Computer Science & Eng">Computer Science & Eng</option>
+                <option value="Information Technology">Information Technology</option>
+                <option value="Electronics & Comm">Electronics & Comm</option>
+                <option value="Electrical & Electronics">Electrical & Electronics</option>
+                <option value="Mechanical Eng">Mechanical Eng</option>
+                <option value="Civil Eng">Civil Eng</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Course</label>
+              <input type="text" id="member-course" class="form-control" value="B.E. CSE" placeholder="B.E. CSE">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Year/Sem</label>
+              <input type="text" id="member-year" class="form-control" value="3rd Year" placeholder="3rd Year">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Status</label>
+              <select id="member-status" class="form-control">
+                <option value="ACTIVE">ACTIVE</option>
+                <option value="INACTIVE">INACTIVE</option>
+                <option value="SUSPENDED">SUSPENDED</option>
+              </select>
+            </div>
+            <div class="form-group" style="flex: 2;">
+              <label class="form-label">Address / Hostel</label>
+              <input type="text" id="member-address" class="form-control" placeholder="Hostel Block A, Room 304">
+            </div>
+          </div>
+
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeMemberModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Member</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/members.js"></script>
+  <script>
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>

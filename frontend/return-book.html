@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Return Book - Library System</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div>
+          <div class="sidebar-brand-title">BIBLIOTECH</div>
+          <div class="sidebar-brand-subtitle">Library Management</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="dashboard.html" class="nav-link">
+          <span class="nav-link-dot"></span>
+          <span>Dashboard</span>
+        </a>
+        <a href="books.html" class="nav-link">
+          <span class="nav-link-dot"></span>
+          <span>Book Inventory</span>
+        </a>
+        <a href="members.html" class="nav-link">
+          <span class="nav-link-dot"></span>
+          <span>Member Directory</span>
+        </a>
+        <a href="issue-book.html" class="nav-link">
+          <span class="nav-link-dot"></span>
+          <span>Issue Book</span>
+        </a>
+        <a href="return-book.html" class="nav-link active">
+          <span class="nav-link-dot"></span>
+          <span>Return Book</span>
+        </a>
+        <a href="transactions.html" class="nav-link">
+          <span class="nav-link-dot"></span>
+          <span>Transactions</span>
+        </a>
+        <a href="reports.html" class="nav-link">
+          <span class="nav-link-dot"></span>
+          <span>Reports & Analytics</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <div class="user-avatar">AD</div>
+          <div class="user-details">
+            <div class="user-name">Admin User</div>
+            <div class="user-role">Administrator</div>
+          </div>
+        </div>
+        <button class="btn-logout" onclick="handleLogout()" title="Sign Out">
+          <i data-lucide="log-out" style="width: 18px; height: 18px;"></i>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN VIEW -->
+    <div class="main-wrapper">
+      
+      <header class="top-navbar">
+        <div class="navbar-search">
+          <i data-lucide="search" style="width: 16px; height: 16px; color: var(--text-muted);"></i>
+          <input type="text" placeholder="Search catalog...">
+        </div>
+      </header>
+
+      <main class="content-area">
+        
+        <div class="page-header">
+          <div>
+            <h2>Process Book Return</h2>
+            <p>Calculate fines, update inventory, and mark borrowing complete</p>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 380px; gap: 24px; align-items: start;">
+          
+          <div class="card">
+            <form id="return-search-form">
+              <div class="form-group">
+                <label class="form-label">Select Issued Book Transaction *</label>
+                <select id="return-tx-select" class="form-control" required>
+                  <option value="">-- Choose Active Issued Book --</option>
+                </select>
+              </div>
+            </form>
+
+            <div id="return-details-box" style="display: none; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border-color);">
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
+                <div>
+                  <span style="font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; display: block;">Book Title</span>
+                  <span id="ret-book-title" style="font-weight: 700; font-size: 15px; color: var(--text-main);">-</span>
+                </div>
+                <div>
+                  <span style="font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; display: block;">Borrower Member</span>
+                  <span id="ret-member-name" style="font-weight: 700; font-size: 15px; color: var(--text-main);">-</span>
+                </div>
+                <div>
+                  <span style="font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; display: block;">Issue Date</span>
+                  <span id="ret-issue-date" style="font-weight: 600;">-</span>
+                </div>
+                <div>
+                  <span style="font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; display: block;">Due Date</span>
+                  <span id="ret-due-date" style="font-weight: 600;">-</span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Return Date</label>
+                <input type="date" id="return-date" class="form-control" readonly>
+              </div>
+
+              <button class="btn btn-primary" onclick="executeReturn()" style="width: 100%; justify-content: center; margin-top: 16px;">
+                Complete Return & Check Stock Back In
+              </button>
+            </div>
+          </div>
+
+          <!-- FINE CALCULATION CARD -->
+          <div class="card" style="background-color: #fefce8; border: 1px solid #fef08a;">
+            <div class="card-title" style="color: #854d0e; margin-bottom: 12px;">Overdue & Fine Assessment</div>
+            
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+              <div>
+                <span style="font-size: 12px; color: #a16207; font-weight: 600;">Rate Policy:</span>
+                <span style="font-size: 13px; color: #854d0e;"> ₹5.00 per day after due date</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 12px; border-radius: 6px; border: 1px solid #fef08a;">
+                <span style="font-weight: 600; color: #854d0e;">Overdue Days:</span>
+                <span id="fine-overdue-days" style="font-weight: 800; color: #854d0e; font-size: 16px;">0 Days</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 12px; border-radius: 6px; border: 1px solid #fef08a;">
+                <span style="font-weight: 600; color: #854d0e;">Calculated Fine:</span>
+                <span id="fine-amount" style="font-weight: 800; color: var(--danger); font-size: 20px;">₹0.00</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </main>
+    </div>
+
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/return-book.js"></script>
+  <script>
+    lucide.createIcons();
+  </script>
+</body>
+</html>
